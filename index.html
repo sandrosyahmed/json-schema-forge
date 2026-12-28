@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>JSON Schema Forge</title>
+    <style>
+      :root { color-scheme: dark; }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background: #0d1117;
+        color: #e6edf3;
+      }
+      .wrap { max-width: 1120px; margin: 0 auto; padding: 32px 20px; }
+      header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 16px; border-bottom: 1px solid #21262d; padding-bottom: 20px; }
+      h1 { margin: 0; font-size: 28px; }
+      p.sub { margin: 6px 0 0; color: #8b949e; font-size: 14px; }
+      .controls { display: flex; gap: 10px; align-items: center; }
+      input, button, select {
+        background: #161b22; color: #e6edf3; border: 1px solid #30363d;
+        border-radius: 8px; padding: 8px 12px; font-size: 13px;
+      }
+      button.primary { background: #238636; border-color: #2ea043; font-weight: 600; cursor: pointer; }
+      button.primary:hover { background: #2ea043; }
+      .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 22px; }
+      @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+      .panel { background: #161b22; border: 1px solid #21262d; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; }
+      .panel-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 13px; color: #8b949e; }
+      textarea, pre {
+        width: 100%; min-height: 360px; margin: 0; padding: 14px;
+        background: #0d1117; color: #e6edf3; border: 1px solid #21262d; border-radius: 8px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; line-height: 1.5;
+        overflow: auto;
+      }
+      .error { color: #f85149; font-size: 13px; margin-top: 8px; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <div>
+          <h1>JSON Schema Forge</h1>
+          <p class="sub">Convert any JSON payload into TypeScript Interfaces or JSON Schema (Draft 2020-12) instantly.</p>
+        </div>
+        <div class="controls">
+          <input id="rootName" value="UserProfile" aria-label="Root type name" />
+          <select id="mode" aria-label="Output format">
+            <option value="ts">TypeScript Interfaces</option>
+            <option value="schema">JSON Schema (2020-12)</option>
+          </select>
+          <button id="copyBtn" class="primary">Copy Output</button>
+        </div>
+      </header>
+
+      <div class="grid">
+        <div class="panel">
+          <div class="panel-head"><span>Input JSON</span></div>
+          <textarea id="input">{
+  "id": 119260083,
+  "login": "sandrosyahmed",
+  "verified": true,
+  "followers": 80,
+  "skills": ["TypeScript", "Next.js", "Node.js"],
+  "stats": {
+    "stars": 24,
+    "mergedPrs": 42
+  }
+}</textarea>
+          <div id="error" class="error"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><span id="outLabel">Generated TypeScript</span></div>
+          <pre id="output"></pre>
+        </div>
+      </div>
+    </div>
+
+    <script type="module">
+      import { generateTypeScript, generateJsonSchema } from "./src/generator.mjs";
+      const inputEl = document.getElementById("input");
+      const outputEl = document.getElementById("output");
+      const errorEl = document.getElementById("error");
+      const modeEl = document.getElementById("mode");
+      const rootNameEl = document.getElementById("rootName");
+      const outLabelEl = document.getElementById("outLabel");
+      const copyBtn = document.getElementById("copyBtn");
+
+      function render() {
+        try {
+          const parsed = JSON.parse(inputEl.value);
+          errorEl.textContent = "";
+          const name = rootNameEl.value.trim() || "Root";
+          if (modeEl.value === "ts") {
+            outLabelEl.textContent = "Generated TypeScript";
+            outputEl.textContent = generateTypeScript(parsed, name);
+          } else {
+            outLabelEl.textContent = "Generated JSON Schema (Draft 2020-12)";
+            outputEl.textContent = JSON.stringify(generateJsonSchema(parsed, name), null, 2);
+          }
+        } catch (err) {
+          errorEl.textContent = err.message;
+        }
+      }
+
+      inputEl.addEventListener("input", render);
+      modeEl.addEventListener("change", render);
+      rootNameEl.addEventListener("input", render);
+      copyBtn.addEventListener("click", async () => {
+        await navigator.clipboard.writeText(outputEl.textContent);
+        copyBtn.textContent = "Copied!";
+        setTimeout(() => (copyBtn.textContent = "Copy Output"), 1500);
+      });
+      render();
+    </script>
+  </body>
+</html>
