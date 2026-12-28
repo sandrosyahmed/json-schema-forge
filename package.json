@@ -1,0 +1,11 @@
+{
+  "name": "json-schema-forge",
+  "version": "1.0.0",
+  "description": "Instant JSON to TypeScript Interface & JSON Schema generator.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  },
+  "author": "sandrosyahmed",
+  "license": "MIT"
+}
